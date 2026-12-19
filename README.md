@@ -1,4 +1,11 @@
-# DevQuest
+<p align="center">
+  <img src="devquest-logo.png" width="144" alt="DevQuest pixel shield with green code brackets and a golden star">
+</p>
+
+<h1 align="center">DevQuest</h1>
+
+<p align="center"><strong>19 skill tracks · 190 quests · 50 achievements</strong></p>
+<p align="center"><a href="https://github.com/Thinbs87/DevQuest/releases/tag/v2.0.0">v2.0.0</a> · <a href="BRAND.md">Brand guide</a> · <a href="devquest/README.md">Setup guide</a></p>
 
 Turn your public GitHub activity into a pixel-art learning journal. A shield tracks HTML, a cloak tracks CSS, and a tiny snake grows as you practice Python.
 
