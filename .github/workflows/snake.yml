@@ -1,0 +1,57 @@
+name: DevQuest
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 9 * * *'
+  push:
+    branches: [main]
+    paths: ['devquest/**', '.github/workflows/snake.yml']
+permissions:
+  contents: read
+concurrency:
+  group: cobrinha-output
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.event_name != 'schedule' && github.event.repository.name != github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 devquest/main.py --demo
+      - run: python3 devquest/check.py
+      - run: python3 devquest/test_offline.py
+  gerar:
+    if: github.ref == 'refs/heads/main' && github.event.repository.name == github.repository_owner
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Preservar a branch de imagens ou iniciar uma branch vazia
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/output; then
+            git worktree add --detach public refs/remotes/origin/output
+          else
+            git worktree add --orphan -b output public
+          fi
+      - name: Calcular e testar os painéis
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 devquest/main.py
+          python3 devquest/check.py public
+      - name: Publicar o DevQuest
+        working-directory: public
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- attributes.svg support.svg armory.svg levels.svg achievements.md hero.svg ranking.svg badges.svg tree.svg quests.svg stats.svg months.svg journey.svg pattern.svg evolution.svg cobrinha.svg quests.md record.json
+          if ! git diff --cached --quiet; then
+            git commit -m "DevQuest · atualizar perfil"
+            git push origin HEAD:refs/heads/output
+          fi
